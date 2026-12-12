@@ -42,7 +42,13 @@ def env_yukle() -> None:
         if not satir or satir.startswith("#") or "=" not in satir:
             continue
         ad, deger = satir.split("=", 1)
-        os.environ.setdefault(ad.strip(), deger.strip().strip('"').strip("'"))
+        deger = deger.strip()
+        if deger[:1] in ('"', "'") and deger[1:].find(deger[0]) >= 0:
+            deger = deger[1:1 + deger[1:].find(deger[0])]  # tırnaklı değer
+        else:
+            deger = ("" if deger.startswith("#") else deger.split(" #", 1)[0]).strip()
+        if deger:  # boş anahtarlar yok sayılır
+            os.environ.setdefault(ad.strip(), deger)
 
 
 env_yukle()
