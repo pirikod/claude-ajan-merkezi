@@ -56,7 +56,9 @@ env_yukle()
 # Hepsi OpenAI uyumlu /chat/completions ucu sunar.
 SAGLAYICILAR = {
     "gemini": {
-        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        # Yerel (native) uç: hem eski "AIza" hem yeni "AQ." anahtarlarını kabul eder.
+        # OpenAI uyumlu uç yeni "AQ." anahtarlarını reddettiği için kullanılmaz.
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         "anahtar": "GEMINI_API_KEY",
         "model": "gemini-2.5-flash",
         "kayit": "https://aistudio.google.com/apikey",
@@ -127,7 +129,31 @@ def _kullanilabilir(ad: str) -> tuple[bool, str]:
     return False, f"{s['anahtar']} yok ({s['kayit']} adresinden ücretsiz alınır)"
 
 
+def _gemini_istek(mesajlar: list[dict], zaman_asimi: float, sicaklik: float) -> str:
+    sistem = "\n".join(m["content"] for m in mesajlar if m["role"] == "system")
+    govde: dict = {
+        "contents": [{"role": "user" if m["role"] == "user" else "model", "parts": [{"text": m["content"]}]}
+                     for m in mesajlar if m["role"] != "system"],
+        "generationConfig": {"temperature": sicaklik},
+    }
+    if sistem:
+        govde["systemInstruction"] = {"parts": [{"text": sistem}]}
+    url = SAGLAYICILAR["gemini"]["url"].format(model=_model("gemini"))
+    req = urllib.request.Request(url, data=json.dumps(govde).encode(), method="POST", headers={
+        "Content-Type": "application/json", "User-Agent": "ajan-merkezi/1.0",
+        "x-goog-api-key": os.environ.get("GEMINI_API_KEY", "")})
+    with urllib.request.urlopen(req, timeout=zaman_asimi) as yanit:
+        veri = json.loads(yanit.read().decode("utf-8"))
+    parcalar = veri["candidates"][0]["content"]["parts"]
+    metin = "".join(p.get("text", "") for p in parcalar if not p.get("thought"))
+    if not metin.strip():
+        raise ValueError("boş yanıt")
+    return metin.strip()
+
+
 def _istek(ad: str, mesajlar: list[dict], zaman_asimi: float, sicaklik: float) -> str:
+    if ad == "gemini":
+        return _gemini_istek(mesajlar, zaman_asimi, sicaklik)
     s = SAGLAYICILAR[ad]
     govde = json.dumps({"model": _model(ad), "messages": mesajlar, "temperature": sicaklik}).encode()
     basliklar = {"Content-Type": "application/json", "User-Agent": "ajan-merkezi/1.0"}
