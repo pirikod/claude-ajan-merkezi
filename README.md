@@ -39,6 +39,12 @@ git clone https://github.com/pirikod/claude-ajan-merkezi.git
 Sıra: **Gemini → Groq → OpenRouter (:free) → Cerebras → Mistral → Pollinations (anahtarsız) → Ollama (yerel)**.
 Bir sağlayıcı limit (429), hata ya da zaman aşımı verirse sıradakine otomatik geçilir.
 
+Kontrol et ve eksik satırları otomatik tamamla (değerler ekrana yazılmaz, MoneyPrinterTurbo'nun `config.toml` dosyası da ayarlanır):
+
+```bash
+python3 betikler/env_kontrol.py
+```
+
 ```bash
 python3 betikler/ucretsiz_api.py --test
 ```
@@ -58,6 +64,7 @@ altyazı için **faster-whisper** (yerel), görsel için **Pollinations**, yükl
 | `youtube_yukle.py` | Resmi API ile istediğin kanala yükler; `--kanal` ile birden çok kanal, `--mod sor/otomatik` |
 | `sosyal_icerik.py` | Strateji, yazar ve görsel ajanları → platforma uygun gönderiler (JSON/CSV, Postiz ya da n8n'e verilebilir) |
 | `ucretsiz_api.py` | Ücretsiz LLM sağlayıcıları arasında otomatik geçiş + ücretsiz görsel |
+| `env_kontrol.py` | `.env`'i kontrol eder, eksik/yanlış yazılmış satırları düzeltir, MoneyPrinterTurbo ayarını eşler |
 | `kur.py` | `liste`, `kur <id>`, `bilgi <id>`, `guncelle <id>`: GitHub araçlarını indirir ve kurar |
 | `katalog_senkron.py` | `katalog.json` değişince paneli günceller |
 
