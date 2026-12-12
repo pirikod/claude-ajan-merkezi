@@ -1,0 +1,7 @@
+{
+  "name": "ajan-merkezi",
+  "version": "0.1.0",
+  "description": "Yan panel: YouTube otomasyonu, sosyal medya içerik üretimi, uygulama geliştirme ve ücretsiz API geçiş araçları, kategorilere ayrılmış.",
+  "types": "./types/index.d.ts",
+  "license": "MIT"
+}

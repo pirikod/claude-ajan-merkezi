@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "claude-ajan-merkezi",
+  "description": "Ajan Merkezi: YouTube, sosyal medya ve uygulama otomasyonları için yan panel",
+  "owner": { "name": "pirikod" },
+  "plugins": [
+    {
+      "name": "ajan-merkezi",
+      "description": "Kategorili yan panel: YouTube otomatik video, sosyal medya içerik, uygulama geliştirme, ücretsiz API geçiş merkezi.",
+      "source": "./plugins/ajan-merkezi",
+      "category": "productivity"
+    }
+  ]
+}
