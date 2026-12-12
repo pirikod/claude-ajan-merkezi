@@ -128,8 +128,9 @@ export const register: Register = on => {
             key="api-ayar"
             onPress={() =>
               gonder(
-                '[Ajan Merkezi] Ücretsiz API anahtarlarımı ayarlamama yardım et: .env.ornek dosyasını .env olarak kopyala, ' +
-                  'her ücretsiz anahtarı nereden alacağımı tek tek anlat, sonra `python3 betikler/ucretsiz_api.py --test` çalıştır.',
+                '[Ajan Merkezi] Ücretsiz API anahtarlarımı ayarlamama yardım et: önce `python3 betikler/env_kontrol.py` çalıştır ' +
+                  '(.env yoksa oluşturur, eksik satırları ekler, değerleri göstermez). Boş kalan her ücretsiz anahtarı nereden ' +
+                  'alacağımı tek tek anlat (anahtarı sohbete değil .env dosyasına yazacağım), sonra `python3 betikler/ucretsiz_api.py --test` çalıştır.',
               )
             }
           >
