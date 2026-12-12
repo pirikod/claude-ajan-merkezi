@@ -1,0 +1,25 @@
+# LiteLLM proxy: tüm ücretsiz sağlayıcılar tek adreste, hata/limitte otomatik geçiş.
+#   pip install "litellm[proxy]"
+#   litellm --config betikler/litellm_ucretsiz.yaml      → http://localhost:4000
+# Diğer araçlarda (MoneyPrinterTurbo, gpt-pilot, OpenHands...) OpenAI uyumlu adres olarak
+#   base_url = http://localhost:4000   model = ucretsiz   api_key = herhangi-bir-sey
+# yazarsan, hepsi aynı geçiş mantığını kullanır.
+model_list:
+  - model_name: ucretsiz
+    litellm_params: { model: gemini/gemini-2.5-flash, api_key: os.environ/GEMINI_API_KEY }
+  - model_name: ucretsiz-groq
+    litellm_params: { model: groq/llama-3.3-70b-versatile, api_key: os.environ/GROQ_API_KEY }
+  - model_name: ucretsiz-openrouter
+    litellm_params: { model: openrouter/meta-llama/llama-3.3-70b-instruct:free, api_key: os.environ/OPENROUTER_API_KEY }
+  - model_name: ucretsiz-cerebras
+    litellm_params: { model: cerebras/llama3.1-8b, api_key: os.environ/CEREBRAS_API_KEY }
+  - model_name: ucretsiz-mistral
+    litellm_params: { model: mistral/mistral-small-latest, api_key: os.environ/MISTRAL_API_KEY }
+  - model_name: ucretsiz-yerel
+    litellm_params: { model: ollama/llama3.2, api_base: "http://localhost:11434" }
+
+router_settings:
+  num_retries: 1
+  timeout: 60
+  fallbacks:
+    - ucretsiz: [ucretsiz-groq, ucretsiz-openrouter, ucretsiz-cerebras, ucretsiz-mistral, ucretsiz-yerel]
