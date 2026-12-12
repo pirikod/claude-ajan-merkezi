@@ -20,12 +20,12 @@ export const KATALOG: readonly Kategori[] = [
       {
         "id": "moneyprinterturbo",
         "ad": "Konudan Kısa Video Üretici",
-        "ozet": "Konu/anahtar kelimeden senaryo, ücretsiz seslendirme (edge-tts), ücretsiz stok görüntü (Pexels/Pixabay), altyazı ve müzikle HD kısa video. Web arayüzü + API. Gemini, Groq, OpenRouter, Ollama destekler.",
+        "ozet": "Konu/anahtar kelimeden senaryo, ücretsiz seslendirme (edge-tts), ücretsiz stok görüntü (Pixabay, Coverr veya Pexels), altyazı ve müzikle HD kısa video. Web arayüzü + API. Gemini, Groq, OpenRouter, Ollama destekler.",
         "repo": "harry0703/MoneyPrinterTurbo",
         "yildiz": 148883,
         "lisans": "MIT",
         "tur": "python",
-        "kurulum_sonrasi": "config.example.toml dosyasını config.toml olarak kopyala, llm_provider ve pexels_api_keys alanlarını doldur. Web arayüzü: sh webui.sh  |  API: python main.py (port 8080)"
+        "kurulum_sonrasi": "config.example.toml dosyasını config.toml olarak kopyala, video_source = \"pixabay\" yap ve pixabay_api_keys alanına ücretsiz Pixabay anahtarını yaz (https://pixabay.com/api/docs/). Web arayüzü: sh webui.sh  |  API: python main.py (port 8080)"
       },
       {
         "id": "moneyprinterv2",
