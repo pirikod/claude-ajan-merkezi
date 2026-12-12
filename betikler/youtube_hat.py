@@ -3,15 +3,16 @@
 youtube_hat.py - Tam otomatik hat: KONU → başlık + senaryo → video → kapak → YouTube.
 
 Ajanlar (her biri ücretsiz API geçiş mantığıyla, bkz. ucretsiz_api.py):
-  1. Senarist ajanı   : başlık seçenekleri, kanca, konuşma metni, Pexels arama kelimeleri
+  1. Senarist ajanı   : başlık seçenekleri, kanca, konuşma metni, stok video arama kelimeleri
   2. Paketleme ajanı  : YouTube açıklaması, etiketler, kapak görseli istemi
-  3. Kurgu/üretim     : MoneyPrinterTurbo API'si (ücretsiz edge-tts sesi + Pexels görüntü + altyazı)
+  3. Kurgu/üretim     : MoneyPrinterTurbo API'si (ücretsiz edge-tts sesi + Pixabay/Coverr/Pexels görüntü + altyazı)
   4. Kapak            : Pollinations (ücretsiz)
   5. Yükleme ajanı    : youtube_yukle.py → --mod sor (onay ister) veya --mod otomatik
 
 Ön koşul: MoneyPrinterTurbo çalışıyor olmalı (kur.py kur moneyprinterturbo, sonra `python main.py`).
-Senaryoyu bu betik yazdığı için MoneyPrinterTurbo'da LLM ayarı gerekmez; yalnızca ücretsiz
-Pexels anahtarı (pexels_api_keys) yeterlidir.
+Senaryoyu bu betik yazdığı için MoneyPrinterTurbo'da LLM ayarı gerekmez; yalnızca bir ücretsiz
+stok video anahtarı yeterlidir. Varsayılan kaynak Pixabay (config.toml → pixabay_api_keys).
+Diğerleri: --kaynak coverr (coverr_api_keys) veya --kaynak pexels (pexels_api_keys).
 
 Örnek:
     python3 youtube_hat.py --konu "Evde barista kalitesinde kahve" --mod sor
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -74,14 +76,14 @@ Dil: {dil}
     return plan
 
 
-def mpt_video(api: str, plan: dict, kisa: bool, ses: str, anahtar: str = "") -> str:
+def mpt_video(api: str, plan: dict, kisa: bool, ses: str, anahtar: str = "", kaynak: str = "pixabay") -> str:
     """MoneyPrinterTurbo'ya iş gönderir, bitince video dosya adresini döndürür."""
     govde = {
         "video_subject": plan["secilen_baslik"],
         "video_script": plan["senaryo"],
         "video_terms": plan["arama_kelimeleri"],
         "video_aspect": "9:16" if kisa else "16:9",
-        "video_source": "pexels",
+        "video_source": kaynak,
         "voice_name": ses,
         "subtitle_enabled": True,
         "video_count": 1,
@@ -110,7 +112,7 @@ def mpt_video(api: str, plan: dict, kisa: bool, ses: str, anahtar: str = "") -> 
             son = ilerleme
         if d.get("state") == -1:
             sys.exit("MoneyPrinterTurbo video üretemedi. Web arayüzünde (webui) günlüklere bak; "
-                     "çoğunlukla eksik Pexels anahtarıdır.")
+                     f"çoğunlukla config.toml'da eksik {kaynak}_api_keys anahtarıdır.")
         if d.get("state") == 1 and d.get("videos"):
             adres = d["videos"][0]
             return adres if adres.startswith("http") else api + adres
@@ -130,6 +132,8 @@ def main() -> int:
     p.add_argument("--sure", type=int, default=50, help="saniye (Shorts için ≤ 60)")
     p.add_argument("--yatay", action="store_true", help="16:9 uzun video (varsayılan: dikey Shorts)")
     p.add_argument("--ses", default="tr-TR-EmelNeural-Female", help="edge-tts sesi (erkek: tr-TR-AhmetNeural-Male)")
+    p.add_argument("--kaynak", choices=("pixabay", "coverr", "pexels"),
+                   default=os.environ.get("VIDEO_KAYNAGI", "pixabay"), help="stok video kaynağı")
     p.add_argument("--mpt", default="http://127.0.0.1:8080", help="MoneyPrinterTurbo API adresi")
     p.add_argument("--mpt-anahtar", default="", help="MoneyPrinterTurbo'da api_key ayarlıysa")
     p.add_argument("--mod", choices=("sor", "otomatik", "yukleme"), default="sor",
@@ -162,7 +166,7 @@ def main() -> int:
     except Exception as h:
         print(f"   kapak üretilemedi, atlanıyor: {h}")
 
-    adres = mpt_video(a.mpt.rstrip("/"), plan, kisa, a.ses, a.mpt_anahtar)
+    adres = mpt_video(a.mpt.rstrip("/"), plan, kisa, a.ses, a.mpt_anahtar, a.kaynak)
     video = indir(adres, klasor / "video.mp4", a.mpt_anahtar)
     print(f"✅ Video hazır: {video}")
 

@@ -46,7 +46,7 @@ python3 betikler/ucretsiz_api.py --test
 Başka araçları (MoneyPrinterTurbo, gpt-pilot, OpenHands…) da aynı mantığa bağlamak için
 `betikler/litellm_ucretsiz.yaml` ile LiteLLM'i başlat ve onlara `http://localhost:4000` adresini ver.
 
-Diğer ücretsiz servisler: seslendirme için **edge-tts** (Türkçe sesler var), stok video için **Pexels/Pixabay**,
+Diğer ücretsiz servisler: seslendirme için **edge-tts** (Türkçe sesler var), stok video için **Pixabay** (ya da Coverr/Pexels),
 altyazı için **faster-whisper** (yerel), görsel için **Pollinations**, yükleme için **YouTube Data API**
 (günde yaklaşık 6 video).
 
