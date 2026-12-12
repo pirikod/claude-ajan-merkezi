@@ -2,3 +2,5 @@
 ciktilar/
 __pycache__/
 *.pyc
+.env.yedek
+*.yedek
